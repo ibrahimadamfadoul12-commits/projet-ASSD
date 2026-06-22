@@ -1,0 +1,33 @@
+{
+  "version": "0.2",
+  "language": "fr",
+  "words": [
+    "pagesizes",
+    "predire",
+    "predire_match",
+    "entrainer",
+    "entrainer_modele",
+    "entrainer_modele_prix",
+    "obtenir_meteo_actuelle",
+    "obtenir_previsions_5jours",
+    "coefficient_meteo",
+    "ajuster_prix_categories",
+    "Réservation",
+    "Abonné",
+    "Occasionnel",
+    "VIP",
+    "Groupe",
+    "stade_ndjamena",
+    "fcfa",
+    "CAPACITE_STADE",
+    "MATCHS_A_VENIR",
+    "prix_optimise",
+    "prix_unitaire",
+    "total_fcfa",
+    "admin_login",
+    "Predictions.html"
+  ],
+  "ignorePaths": [
+    "**/.venv/**"
+  ]
+}

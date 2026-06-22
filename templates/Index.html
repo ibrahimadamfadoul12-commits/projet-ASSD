@@ -1,0 +1,428 @@
+{% extends "layout.html" %}
+
+{% block title %}Stade Olympique de Mandjafa - N'Djamena{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================ -->
+<!-- HERO - BIENVENUE -->
+<!-- ============================================================ -->
+<section class="hero">
+    <div class="hero-content">
+        <img src="{{ url_for('static', filename='images/mandjafa.jpg') }}" alt="Stade Olympique de Mandjafa" class="hero-image">
+        <h1>Stade Olympique de Mandjafa</h1>
+        <p class="hero-location">N'Djamena, Tchad</p>
+        <p class="slogan">Vivez l'intensite des grands matchs et des evenements inoubliables.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('reservation') }}" class="btn-cta">Reservez maintenant</a>
+            <a href="#stade-infos" class="btn-cta-secondary">Decouvrir le stade</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STATISTIQUES RAPIDES -->
+<!-- ============================================================ -->
+<section class="stats-rapides">
+    <div class="stat-card">
+        <h3>Places disponibles</h3>
+        <p>{{ dispo }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Billets deja reserves</h3>
+        <p>{{ total_vendus }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Capacite totale</h3>
+        <p>30 000</p>
+    </div>
+    <div class="stat-card">
+        <h3>Matchs organises</h3>
+        <p>47</p>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- GALERIE PHOTOS DU STADE -->
+<!-- ============================================================ -->
+<section class="stade-galerie" id="stade-infos">
+    <h2>Le Stade Olympique de Mandjafa</h2>
+    <div class="galerie-grid">
+        <div class="galerie-item grand">
+            <img src="{{ url_for('static', filename='images/Vue_extérieur.jpg') }}" alt="Vue extérieure du stade">
+            <span class="galerie-label">Vue extérieure</span>
+        </div>
+        <div class="galerie-item">
+            <img src="{{ url_for('static', filename='images/std.jpg') }}" alt="Intérieur du stade">
+            <span class="galerie-label">Intérieur</span>
+        </div>
+        <div class="galerie-item">
+            <img src="{{ url_for('static', filename='images/trubine.webp') }}" alt="Tribune">
+            <span class="galerie-label">Tribune principale</span>
+        </div>
+        <div class="galerie-item">
+            <img src="{{ url_for('static', filename='images/pelouse.jpg') }}" alt="Pelouse">
+            <span class="galerie-label">Pelouse</span>
+        </div>
+        <div class="galerie-item">
+            <img src="{{ url_for('static', filename='images/vue.jpg') }}" alt="Vue nocturne">
+            <span class="galerie-label">Vue nocturne</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- INFORMATIONS DU STADE -->
+<!-- ============================================================ -->
+<section class="stade-infos">
+    <h2>A propos du stade</h2>
+    <div class="infos-grid">
+        <div class="info-card">
+            <div class="info-icon"></div>
+            <h3>Capacité</h3>
+            <p>30 000 places</p>
+            <span class="info-detail">4 catégories de places</span>
+        </div>
+        <div class="info-card">
+            <div class="info-icon"></div>
+            <h3>Année d'ouverture</h3>
+            <p>Le Stade Olympique Maréchal Idriss Déby Itno, inauguré le 23 mai 2025, est un stade de football situé à Mandjafa, dans le 7e arrondissement de N'Djaména, au Tchad.</p>
+            <span class="info-detail"></span>
+        </div>
+        <div class="info-card">
+            <div class="info-icon"></div>
+            <h3>Surface</h3>
+            <p>12,5 hectares</p>
+            <span class="info-detail">Terrain de football + annexes</span>
+        </div>
+        <div class="info-card">
+            <div class="info-icon"></div>
+            <h3>Événements</h3>
+            <p>{{ total_matchs or 47 }} matchs</p>
+            <span class="info-detail">Championnat, Coupe, Internationaux</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STATISTIQUES DU STADE -->
+<!-- ============================================================ -->
+<section class="stade-statistiques">
+    <h2>Statistiques du stade</h2>
+    <div class="statistiques-grid">
+        <div class="stat-item">
+            <span class="stat-chiffre">30 000</span>
+            <span class="stat-label">Places assises</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-chiffre">47</span>
+            <span class="stat-label">Matchs organisés</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-chiffre">89%</span>
+            <span class="stat-label">Taux d'occupation</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-chiffre">4.5</span>
+            <span class="stat-label">Note des visiteurs</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-chiffre">12</span>
+            <span class="stat-label">Équipes reçues</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-chiffre">150k+</span>
+            <span class="stat-label">Visiteurs par an</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- METEO EN DIRECT -->
+<!-- ============================================================ -->
+<section class="meteo-section">
+    <h3>Meteo actuelle à N'Djamena</h3>
+
+    <div class="meteo-grid">
+        <div class="meteo-item">
+            <span class="meteo-label">Temperature</span>
+            <span class="meteo-value">{{ meteo.temperature }} degres C</span>
+        </div>
+        <div class="meteo-item">
+            <span class="meteo-label">Humidite</span>
+            <span class="meteo-value">{{ meteo.humidite }} %</span>
+        </div>
+        <div class="meteo-item">
+            <span class="meteo-label">Vent</span>
+            <span class="meteo-value">{{ meteo.vent }} m/s</span>
+        </div>
+        <div class="meteo-item">
+            <span class="meteo-label">Condition</span>
+            <span class="meteo-value">{{ meteo.description }}</span>
+        </div>
+    </div>
+
+    {% if previsions %}
+    <div class="previsions-mini">
+        <h4>Previsions des prochains jours</h4>
+        <div class="previsions-grid">
+            {% for p in previsions[:3] %}
+            <div class="prevision-item">
+                <span class="prev-date">{{ p.date }}</span>
+                <span class="prev-temp">{{ p.temperature }} degres C</span>
+                <span class="prev-cond">{{ p.condition }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ============================================================ -->
+<!-- PREDICTIONS DES MATCHS -->
+<!-- ============================================================ -->
+<section class="predictions-section">
+    <h3>Predictions des matchs à venir</h3>
+
+    <div class="predictions-grid">
+        {% for match in predictions_matchs %}
+        <div class="match-card">
+            <h4>{{ match.equipe_domicile }} vs {{ match.equipe_exterieur }}</h4>
+
+            <div class="match-date">
+                Date : {{ match.date }}
+            </div>
+
+            <div class="probabilites">
+                <div class="prob-bar">
+                    <span class="prob-label">Victoire domicile</span>
+                    <div class="barre-container">
+                        <div class="barre barre-domicile" style="width: {{ (match.victoire_domicile * 100) | round(1) }}%;">
+                            {{ (match.victoire_domicile * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="prob-bar">
+                    <span class="prob-label">Match nul</span>
+                    <div class="barre-container">
+                        <div class="barre barre-nul" style="width: {{ (match.nul * 100) | round(1) }}%;">
+                            {{ (match.nul * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="prob-bar">
+                    <span class="prob-label">Victoire exterieur</span>
+                    <div class="barre-container">
+                        <div class="barre barre-exterieur" style="width: {{ (match.victoire_exterieur * 100) | round(1) }}%;">
+                            {{ (match.victoire_exterieur * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="popularite">
+                Popularite : {{ match.popularite }} / 100
+                <div class="popularite-bar">
+                    <span style="width: {{ match.popularite }}%;"></span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('reservation') }}" class="btn-reserver-match">Reserver des places</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- AVIS DES VISITEURS -->
+<!-- ============================================================ -->
+<section class="stade-avis">
+    <h2>Avis des visiteurs</h2>
+    <div class="avis-resume">
+        <div class="note-globale">
+            <span class="note-chiffre">4.5</span>
+            <span class="note-etoiles">★★★★☆</span>
+            <span class="note-nombre">127 avis</span>
+        </div>
+        <div class="note-details">
+            <div class="note-barre">
+                <span>5 ★</span>
+                <div class="barre-container">
+                    <div class="barre-progression" style="width: 70%;"></div>
+                </div>
+                <span>70%</span>
+            </div>
+            <div class="note-barre">
+                <span>4 ★</span>
+                <div class="barre-container">
+                    <div class="barre-progression" style="width: 20%;"></div>
+                </div>
+                <span>20%</span>
+            </div>
+            <div class="note-barre">
+                <span>3 ★</span>
+                <div class="barre-container">
+                    <div class="barre-progression" style="width: 7%;"></div>
+                </div>
+                <span>7%</span>
+            </div>
+            <div class="note-barre">
+                <span>2 ★</span>
+                <div class="barre-container">
+                    <div class="barre-progression" style="width: 2%;"></div>
+                </div>
+                <span>2%</span>
+            </div>
+            <div class="note-barre">
+                <span>1 ★</span>
+                <div class="barre-container">
+                    <div class="barre-progression" style="width: 1%;"></div>
+                </div>
+                <span>1%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="avis-liste">
+        <div class="avis-item">
+            <div class="avis-header">
+                <strong>Jean M.</strong>
+                <span class="avis-date">15 juin 2026</span>
+                <span class="avis-etoiles">★★★★★</span>
+            </div>
+            <p class="avis-texte">Stade magnifique, très bien entretenu. Les places sont confortables et la vue est excellente depuis toutes les tribunes. Je recommande vivement !</p>
+        </div>
+        <div class="avis-item">
+            <div class="avis-header">
+                <strong>Marie K.</strong>
+                <span class="avis-date">8 juin 2026</span>
+                <span class="avis-etoiles">★★★★☆</span>
+            </div>
+            <p class="avis-texte">Ambiance incroyable pendant les matchs. Seul bémol : les parkings sont un peu éloignés. Sinon, une très belle expérience.</p>
+        </div>
+        <div class="avis-item">
+            <div class="avis-header">
+                <strong>Ali H.</strong>
+                <span class="avis-date">1 juin 2026</span>
+                <span class="avis-etoiles">★★★★★</span>
+            </div>
+            <p class="avis-texte">Le meilleur stade d'Afrique centrale ! Les installations sont modernes et le personnel est très accueillant. Un lieu incontournable pour les fans de football.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CARTE DE LOCALISATION -->
+<!-- ============================================================ -->
+<section class="stade-carte">
+    <h2>Localisation</h2>
+    <div class="carte-container">
+        <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3818.5!2d15.0!3d12.1!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTLCsDAwJzAwLjAiTiAxNcKwMDAnMDAuMCJF!5e0!3m2!1sfr!2std!4v1700000000000" 
+            width="100%" 
+            height="350" 
+            style="border:0; border-radius: 12px;" 
+            allowfullscreen="" 
+            loading="lazy">
+        </iframe>
+        <div class="carte-infos">
+            <div class="carte-info-item">
+                <span class="carte-icon"></span>
+                <span>N'Djamena, Tchad</span>
+            </div>
+            <div class="carte-info-item">
+                <span class="carte-icon"></span>
+                <span>Accès par la route nationale</span>
+            </div>
+            <div class="carte-info-item">
+                <span class="carte-icon"></span>
+                <span>Transports en commun disponibles</span>
+            </div>
+            <div class="carte-info-item">
+                <span class="carte-icon"></span>
+                <span>Ouvert 7j/7, 8h - 22h</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- LIEUX À PROXIMITÉ -->
+<!-- ============================================================ -->
+<section class="stade-proximite">
+    <h2>A proximité du stade</h2>
+    <div class="proximite-grid">
+        <div class="proximite-item">
+            <img src="{{ url_for('static', filename='images/hotel.jpg') }}" alt="Hôtel">
+            <div class="proximite-info">
+                <h4>Hôtel Olympic</h4>
+                <p>Hébergement de luxe à 2 km</p>
+                <span class="proximite-distance">2 km</span>
+            </div>
+        </div>
+        <div class="proximite-item">
+            <img src="{{ url_for('static', filename='images/restaurant.jpg') }}" alt="Restaurant">
+            <div class="proximite-info">
+                <h4>Le Stade Gourmet</h4>
+                <p>Restaurant - Cuisine locale</p>
+                <span class="proximite-distance">500 m</span>
+            </div>
+        </div>
+        <div class="proximite-item">
+            <img src="{{ url_for('static', filename='images/parcking.jpg') }}" alt="Parking">
+            <div class="proximite-info">
+                <h4>Parking Sud</h4>
+                <p>1 200 places disponibles</p>
+                <span class="proximite-distance">200 m</span>
+            </div>
+        </div>
+        <div class="proximite-item">
+            <img src="{{ url_for('static', filename='images/shopping.jpg') }}" alt="Shopping">
+            <div class="proximite-info">
+                <h4>Centre commercial</h4>
+                <p>Shopping, restaurants, cinéma</p>
+                <span class="proximite-distance">3 km</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- EVENEMENTS À VENIR -->
+<!-- ============================================================ -->
+<section class="events">
+    <h3>Evenements à venir</h3>
+    <div class="event-carousel">
+        <div class="event-card">
+            <h4>Match de championnat</h4>
+            <p>Rencontre officielle avec tarification optimisee.</p>
+            <span class="event-date">15 fevrier 2026</span>
+        </div>
+        <div class="event-card">
+            <h4>Coupe nationale</h4>
+            <p>Match a enjeu avec forte demande attendue.</p>
+            <span class="event-date">20 fevrier 2026</span>
+        </div>
+        <div class="event-card">
+            <h4>Derby regional</h4>
+            <p>Affluence elevee et forte popularite.</p>
+            <span class="event-date">25 fevrier 2026</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- APPEL À L'ACTION FINAL -->
+<!-- ============================================================ -->
+<section class="stade-cta">
+    <div class="cta-content">
+        <h2>Prêt à vivre l'expérience ?</h2>
+        <p>Rejoignez des milliers de supporters et vivez des moments inoubliables au Stade Olympique de Mandjafa.</p>
+        <div class="cta-buttons">
+            <a href="{{ url_for('reservation') }}" class="btn-cta">Reserver maintenant</a>
+            <a href="{{ url_for('contact') }}" class="btn-cta-secondary">Nous contacter</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des messages{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>Gestion des Messages</h2>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-admin">Tableau de bord</a>
+        <a href="{{ url_for('admin_clients') }}" class="btn-admin">Clients</a>
+        <a href="{{ url_for('admin_messages') }}" class="btn-admin active">Messages</a>
+        <a href="{{ url_for('qr.admin_qr') }}" class="btn-admin">QR Codes</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin btn-logout">Deconnexion</a>
+    </div>
+</div>
+
+{% with messages_flash = get_flashed_messages(with_categories=true) %}
+    {% if messages_flash %}
+        <ul class="flash-messages">
+            {% for category, message in messages_flash %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+<div class="export-buttons">
+    <a href="{{ url_for('export_messages_csv') }}" class="btn-export">Exporter en CSV</a>
+    <a href="{{ url_for('export_messages_pdf') }}" class="btn-export">Exporter en PDF</a>
+</div>
+
+{% for msg in messages %}
+<div class="message-card {% if not msg.lu %}message-non-lu{% endif %}">
+    <div class="message-header">
+        <strong>{{ msg.nom }}</strong> ({{ msg.email }})
+        {% if msg.numero %} - Tel : {{ msg.numero }}{% endif %}
+        <span class="message-date">{{ msg.date_envoi.strftime('%Y-%m-%d %H:%M') }}</span>
+    </div>
+    <div class="message-body">
+        {{ msg.message }}
+    </div>
+    <div class="message-actions">
+        {% if not msg.lu %}
+        <form action="{{ url_for('marquer_message_lu', id=msg.id) }}" method="post" style="display:inline">
+            <button type="submit" class="btn-valider">Marquer comme lu</button>
+        </form>
+        {% else %}
+        <span class="statut-valide">Lu</span>
+        {% endif %}
+
+        <a href="mailto:{{ msg.email }}" class="btn-admin">Repondre par email</a>
+
+        <form action="{{ url_for('supprimer_message', id=msg.id) }}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ce message ?')">
+            <button type="submit" class="btn-supprimer">Supprimer</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<p>Aucun message recu.</p>
+{% endfor %}
+{% endblock %}

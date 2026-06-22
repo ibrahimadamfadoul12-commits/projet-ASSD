@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<h2>Nous contacter</h2>
+
+<form action="{{ url_for('contact') }}" method="post">
+    <input type="text" name="nom" required placeholder="Votre nom complet">
+    <input type="text" name="numero" placeholder="Votre numero de telephone">
+    <input type="email" name="email" required placeholder="Votre email">
+    <textarea name="message" required placeholder="Votre message"></textarea>
+    <button type="submit">Envoyer</button>
+</form>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul class="flash-messages">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+{% endblock %}

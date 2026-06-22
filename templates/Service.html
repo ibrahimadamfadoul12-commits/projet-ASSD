@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<h2>Nos Services</h2>
+
+<p class="intro-services">
+    Decouvrez nos services exclusifs et vivez des experiences memorables au Stade Olympique de N'Djamena.
+</p>
+
+<div class="services-container">
+    <div class="service-card">
+        <img src="{{ url_for('static', filename='images/match.jpg') }}" alt="Matchs de football">
+        <h3>Matchs de football</h3>
+        <p>Vibrez au rythme des plus grands clubs et des supporters passionnes.</p>
+        <a href="{{ url_for('reservation') }}" class="btn-reserver">Reserver</a>
+    </div>
+
+    <div class="service-card">
+        <img src="{{ url_for('static', filename='images/concert.jpg') }}" alt="Concerts">
+        <h3>Concerts</h3>
+        <p>Des soirees inoubliables avec les meilleurs artistes nationaux et internationaux.</p>
+        <a href="{{ url_for('reservation') }}" class="btn-reserver">Reserver</a>
+    </div>
+
+    <div class="service-card">
+        <img src="{{ url_for('static', filename='images/visite.jpg') }}" alt="Visites guidees">
+        <h3>Visites guidees</h3>
+        <p>Explorez les coulisses du stade et plongez dans son histoire.</p>
+        <a href="{{ url_for('reservation') }}" class="btn-reserver">Reserver</a>
+    </div>
+</div>
+{% endblock %}

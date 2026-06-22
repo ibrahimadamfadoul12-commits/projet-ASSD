@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Stade Olympique N'Djamena{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div class="logo">
+            <h1>Stade Olympique de Mandjafa</h1>
+            <span class="sous-titre">N'Djamena - Tchad</span>
+        </div>
+
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <nav class="menu" id="menu">
+        <ul>
+            <li><a href="{{ url_for('accueil') }}" class="{% if request.endpoint == 'accueil' %}active{% endif %}">Accueil</a></li>
+            <li><a href="{{ url_for('reservation') }}" class="{% if request.endpoint == 'reservation' %}active{% endif %}">Reservation</a></li>
+            <li><a href="{{ url_for('services') }}" class="{% if request.endpoint == 'services' %}active{% endif %}">Services</a></li>
+            <li><a href="{{ url_for('contact') }}" class="{% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+            <li><a href="{{ url_for('admin_login') }}" class="{% if request.endpoint == 'admin_login' %}active{% endif %}">Admin</a></li>
+            <!-- LIEN SCANNER SUPPRIME - IL EST MAINTENANT DANS L'ADMIN -->
+        </ul>
+    </nav>
+</header>
+
+<main class="content">
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>Stade Olympique de Mandjafa</h4>
+            <p>N'Djamena, Tchad</p>
+            <p>Contact administration : contact@stade-ndjamena.td</p>
+        </div>
+        <div class="footer-section">
+            <h4>Suivez-nous</h4>
+            <div class="social-icons">
+                <a href="https://www.tiktok.com" target="_blank">
+                    <img src="{{ url_for('static', filename='icones/tiktok.svg') }}" alt="TikTok">
+                </a>
+                <a href="https://www.facebook.com" target="_blank">
+                    <img src="{{ url_for('static', filename='icones/facebook.svg') }}" alt="Facebook">
+                </a>
+                <a href="https://www.instagram.com" target="_blank">
+                    <img src="{{ url_for('static', filename='icones/instagram.svg') }}" alt="Instagram">
+                </a>
+                <a href="https://wa.me" target="_blank">
+                    <img src="{{ url_for('static', filename='icones/whatsapp.svg') }}" alt="WhatsApp">
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Stade Olympique N'Djamena. Tous droits reserves.</p>
+    </div>
+</footer>
+
+<script>
+    function toggleMenu() {
+        document.getElementById("menu").classList.toggle("active");
+    }
+
+    document.querySelectorAll('.menu ul li a').forEach(link => {
+        link.addEventListener('click', () => {
+            document.getElementById("menu").classList.remove("active");
+        });
+    });
+</script>
+
+</body>
+</html>

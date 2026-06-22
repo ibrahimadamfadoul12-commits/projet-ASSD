@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}Mon Billet{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 text-center">
+
+        <h2>Billet Electronique</h2>
+
+        <hr>
+
+        <h4>{{ reservation.nom }}</h4>
+
+        <p>
+            <strong>Type :</strong>
+            {{ reservation.type_ticket }}
+        </p>
+
+        <p>
+            <strong>Quantité :</strong>
+            {{ reservation.quantite }}
+        </p>
+
+        <p>
+            <strong>Total :</strong>
+            {{ reservation.total_fcfa }} FCFA
+        </p>
+
+        <p>
+            <strong>Statut :</strong>
+            {{ reservation.statut }}
+        </p>
+
+        <div class="my-4">
+
+            <img
+                src="{{ qr_path }}"
+                alt="QR Code"
+                width="300"
+                height="300"
+            >
+
+        </div>
+
+        <p>
+            <strong>Code :</strong>
+            {{ reservation.qr_code }}
+        </p>
+
+        <a
+            href="{{ url_for('qr.download_pdf', qr_code=reservation.qr_code) }}"
+            class="btn btn-success"
+        >
+            Télécharger le PDF
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block title %}Scanner QR{% endblock %}
+
+{% block content %}
+
+<h2>Scanner un billet</h2>
+
+<div id="reader"></div>
+
+<div id="result"></div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+
+function onScanSuccess(decodedText) {
+
+    fetch('/qr/api/validate', {
+        method: 'POST',
+        headers: {
+            'Content-Type':'application/json'
+        },
+        body: JSON.stringify({
+            qr_code: decodedText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        const result = document.getElementById('result');
+
+        if(data.success){
+
+            result.innerHTML =
+                "<h3 style='color:green'>✓ Ticket valide</h3>" +
+                "<p>" + data.ticket.nom + "</p>";
+
+        }else{
+
+            result.innerHTML =
+                "<h3 style='color:red'>✗ " +
+                data.message +
+                "</h3>";
+        }
+
+    });
+
+}
+
+new Html5QrcodeScanner(
+    "reader",
+    {
+        fps: 10,
+        qrbox: 250
+    }
+).render(onScanSuccess);
+
+</script>
+
+{% endblock %}

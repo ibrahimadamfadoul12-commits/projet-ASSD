@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin - Scanner{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>Scanner de billets</h2>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-admin">Tableau de bord</a>
+        <a href="{{ url_for('admin_clients') }}" class="btn-admin">Clients</a>
+        <a href="{{ url_for('admin_messages') }}" class="btn-admin">Messages</a>
+        <a href="{{ url_for('qr.admin_qr') }}" class="btn-admin">QR Codes</a>
+        <a href="{{ url_for('qr.admin_scan') }}" class="btn-admin active">Scanner</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin btn-logout">Deconnexion</a>
+    </div>
+</div>
+
+<div class="scan-container">
+    <div class="card">
+        <h3 style="color: #1A1D20; text-align: center; margin-bottom: 15px;">Validation des billets</h3>
+        <p style="color: #6B7280; text-align: center; margin-bottom: 20px;">
+            Saisissez le code QR du billet ou utilisez un lecteur de QR code
+        </p>
+        
+        <label style="color: #1A1D20; font-weight: 500;">Code QR</label>
+        <input type="text" id="qrCodeInput" placeholder="CODE QR" maxlength="20">
+        
+        <button onclick="validateTicket()" class="btn-validate">Valider le ticket</button>
+        
+        <div id="result" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+function validateTicket() {
+    const qrCode = document.getElementById('qrCodeInput').value.trim();
+    const resultDiv = document.getElementById('result');
+
+    if (!qrCode) {
+        resultDiv.className = 'result-box result-error';
+        resultDiv.innerHTML = 'Veuillez saisir un code QR.';
+        return;
+    }
+
+    fetch('/qr/api/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qr_code: qrCode })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultDiv.className = 'result-box result-success';
+            resultDiv.innerHTML = `
+                <strong>Ticket VALIDE</strong><br>
+                Client: ${data.ticket.nom}<br>
+                Email: ${data.ticket.email}<br>
+                Categorie: ${data.ticket.type}<br>
+                Quantite: ${data.ticket.quantite}<br>
+                Total: ${data.ticket.total} FCFA
+            `;
+            document.getElementById('qrCodeInput').value = '';
+        } else {
+            resultDiv.className = 'result-box result-error';
+            resultDiv.innerHTML = `<strong>Erreur:</strong> ${data.message}`;
+            if (data.used_at) {
+                resultDiv.innerHTML += `<br>Utilise le: ${data.used_at}`;
+            }
+        }
+    })
+    .catch(() => {
+        resultDiv.className = 'result-box result-error';
+        resultDiv.innerHTML = 'Erreur de connexion au serveur.';
+    });
+}
+
+document.getElementById('qrCodeInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        validateTicket();
+    }
+});
+</script>
+
+<style>
+.scan-container {
+    max-width: 500px;
+    margin: 30px auto;
+}
+
+.scan-container .card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.scan-container input {
+    width: 100%;
+    padding: 12px;
+    font-size: 20px;
+    text-align: center;
+    letter-spacing: 5px;
+    font-family: monospace;
+    border: 2px solid #E5E7EB;
+    border-radius: 10px;
+    background: rgba(244, 246, 249, 0.8);
+    color: #1A1D20;
+}
+
+.scan-container input:focus {
+    border-color: #10B981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.scan-container .btn-validate {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+}
+
+.scan-container .btn-validate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+}
+
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    display: none;
+}
+
+.result-success {
+    display: block;
+    background: rgba(16, 185, 129, 0.08);
+    border: 2px solid #10B981;
+    color: #10B981;
+}
+
+.result-error {
+    display: block;
+    background: rgba(239, 68, 68, 0.08);
+    border: 2px solid #EF4444;
+    color: #EF4444;
+}
+
+.result-info {
+    display: block;
+    background: rgba(245, 158, 11, 0.08);
+    border: 2px solid #F59E0B;
+    color: #F59E0B;
+}
+</style>
+{% endblock %}

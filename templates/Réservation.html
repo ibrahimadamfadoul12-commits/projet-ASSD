@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}Reservation{% endblock %}
+
+{% block content %}
+<h2>Reserver vos places des maintenant</h2>
+
+<form action="{{ url_for('reservation') }}" method="post">
+    <div class="form-group">
+        <label for="nom">Nom :</label>
+        <input type="text" id="nom" name="nom" required placeholder="Votre nom complet">
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email :</label>
+        <input type="email" id="email" name="email" required placeholder="Votre email">
+    </div>
+
+    <div class="form-group">
+        <label for="type_ticket">Categorie de place :</label>
+        <select name="type_ticket" id="type_ticket" onchange="calculerTotal()" required>
+            <option value="" data-prix="0">-- Choisir --</option>
+
+            {% for nom, info in places.items() %}
+            <option value="{{ nom }}" data-prix="{{ info.prix }}">
+                {{ nom }} - {{ info.prix }} FCFA - Restant : {{ info.stock }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="quantite">Quantite :</label>
+        <input type="number" name="quantite" id="quantite" value="1" min="1" oninput="calculerTotal()" required>
+    </div>
+
+    <div class="total-box">
+        Total a payer : <span id="affichage_total">0</span> FCFA
+    </div>
+
+    <button type="submit">Reserver</button>
+</form>
+
+<section class="tarification-section">
+    <h3>Prix dynamiques appliques</h3>
+
+    <table class="tableau-prix">
+        <tr>
+            <th>Categorie</th>
+            <th>Prix de base</th>
+            <th>Prix actuel</th>
+            <th>Variation</th>
+        </tr>
+
+        {% for cat, info in prix_dynamiques.items() %}
+        <tr>
+            <td>{{ cat }}</td>
+            <td>{{ info.prix_original }} FCFA</td>
+            <td>{{ info.prix_optimise }} FCFA</td>
+            <td>{{ info.variation }} %</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul class="flash-messages">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+<script>
+    function calculerTotal() {
+        const select = document.getElementById('type_ticket');
+        const quantite = document.getElementById('quantite').value;
+        const prixUnitaire = select.options[select.selectedIndex].getAttribute('data-prix');
+
+        const total = prixUnitaire * quantite;
+        document.getElementById('affichage_total').innerText = total.toLocaleString();
+    }
+</script>
+{% endblock %}

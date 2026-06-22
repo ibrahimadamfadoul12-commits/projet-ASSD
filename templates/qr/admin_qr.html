@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin QR - Stade Olympique{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>Gestion des QR codes</h2>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-admin">Tableau de bord</a>
+        <a href="{{ url_for('admin_clients') }}" class="btn-admin">Clients</a>
+        <a href="{{ url_for('admin_messages') }}" class="btn-admin">Messages</a>
+        <a href="{{ url_for('qr.admin_qr') }}" class="btn-admin active">QR Codes</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin btn-logout">Deconnexion</a>
+    </div>
+</div>
+
+<table class="qr-admin-table">
+    <tr>
+        <th>ID</th>
+        <th>Client</th>
+        <th>Categorie</th>
+        <th>Total</th>
+        <th>QR Code</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    {% for r in reservations %}
+    <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.nom }}</td>
+        <td>{{ r.type_ticket }}</td>
+        <td>{{ r.total_fcfa }} FCFA</td>
+        <td>
+            {% if r.qr_code %}
+                <span class="badge-qr badge-qr-yes">Genere</span>
+                <small class="qr-code-small">{{ r.qr_code[:12] }}...</small>
+            {% else %}
+                <span class="badge-qr badge-qr-no">Non genere</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if r.is_used %}
+                <span class="statut-annule">Utilise</span>
+            {% else %}
+                <span class="statut-valide">Valide</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if not r.qr_code %}
+            <a href="{{ url_for('qr.generate_qr', reservation_id=r.id) }}" class="btn-qr btn-generate">Generer QR</a>
+            {% else %}
+            <a href="{{ url_for('qr.view_ticket', qr_code=r.qr_code) }}" class="btn-qr btn-view">Voir billet</a>
+            <a href="{{ url_for('qr.download_pdf', qr_code=r.qr_code) }}" class="btn-qr btn-pdf">PDF</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">Aucune reservation trouvee.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

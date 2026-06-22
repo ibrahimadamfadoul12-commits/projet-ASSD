@@ -1,0 +1,465 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin - Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>Tableau de bord Administrateur</h2>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-admin active">Tableau de bord</a>
+        <a href="{{ url_for('admin_clients') }}" class="btn-admin">
+            Clients
+            <span class="badge" id="badge-reservations">{{ nb_reservations_attente }}</span>
+        </a>
+        <a href="{{ url_for('admin_messages') }}" class="btn-admin">
+            Messages
+            <span class="badge" id="badge-messages">{{ nb_messages_non_lus }}</span>
+        </a>
+        <a href="{{ url_for('qr.admin_qr') }}" class="btn-admin">QR Codes</a>
+        <a href="{{ url_for('qr.admin_scan') }}" class="btn-admin">Scanner</a>
+        <a href="{{ url_for('entrainer_modeles_route') }}" class="btn-admin">Entrainer modeles</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin btn-logout">Deconnexion</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul class="flash-messages">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+<div class="controle-son">
+    <label class="switch-container">
+        <input type="checkbox" id="activer-son" checked>
+        <span>Notifications sonores activees</span>
+    </label>
+</div>
+
+<section class="stats">
+    <div class="stat-card">
+        <h3>Revenu total</h3>
+        <p id="stat-revenu">{{ revenu }} FCFA</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Billets vendus</h3>
+        <p id="stat-vendus">{{ total_vendus }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Places disponibles</h3>
+        <p id="stat-dispo">{{ dispo }}</p>
+    </div>
+</section>
+
+<!-- SECTION PREDICTIONS DANS L'ADMIN -->
+<section class="predictions-section">
+    <h3>Predictions des matchs a venir</h3>
+
+    <div class="predictions-grid">
+        {% for match in predictions_matchs %}
+        <div class="match-card">
+            <h4>{{ match.equipe_domicile }} contre {{ match.equipe_exterieur }}</h4>
+            <div class="match-date">Date : {{ match.date }}</div>
+
+            <div class="probabilites">
+                <div class="prob-bar">
+                    <span class="prob-label">Victoire domicile</span>
+                    <div class="barre-container">
+                        <div class="barre barre-domicile" style="width: {{ (match.victoire_domicile * 100) | round(1) }}%;">
+                            {{ (match.victoire_domicile * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="prob-bar">
+                    <span class="prob-label">Match nul</span>
+                    <div class="barre-container">
+                        <div class="barre barre-nul" style="width: {{ (match.nul * 100) | round(1) }}%;">
+                            {{ (match.nul * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="prob-bar">
+                    <span class="prob-label">Victoire exterieur</span>
+                    <div class="barre-container">
+                        <div class="barre barre-exterieur" style="width: {{ (match.victoire_exterieur * 100) | round(1) }}%;">
+                            {{ (match.victoire_exterieur * 100) | round(1) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="popularite">
+                Popularite : {{ match.popularite }} / 100
+                <div class="popularite-bar">
+                    <span style="width: {{ match.popularite }}%;"></span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="notifications-temps-reel">
+    <h3>Activite recente en temps reel</h3>
+
+    <div class="notif-container">
+        <div class="notif-bloc">
+            <h4>Dernieres reservations</h4>
+            <ul id="liste-reservations">
+                <li>Chargement...</li>
+            </ul>
+        </div>
+
+        <div class="notif-bloc">
+            <h4>Derniers messages</h4>
+            <ul id="liste-messages">
+                <li>Chargement...</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="graphiques-temps-reel">
+    <h3>Graphiques temps reel</h3>
+
+    <div class="graphiques-grid">
+        <div class="graphique-card">
+            <h4>Evolution des ventes</h4>
+            <canvas id="chartEvolution"></canvas>
+        </div>
+        <div class="graphique-card">
+            <h4>Evolution des revenus (FCFA)</h4>
+            <canvas id="chartRevenus"></canvas>
+        </div>
+        <div class="graphique-card">
+            <h4>Repartition par categorie</h4>
+            <canvas id="chartCategories"></canvas>
+        </div>
+        <div class="graphique-card">
+            <h4>Revenus par categorie (FCFA)</h4>
+            <canvas id="chartRevenusCategories"></canvas>
+        </div>
+        <div class="graphique-card">
+            <h4>Ventes des dernieres 24h</h4>
+            <canvas id="chartHeures"></canvas>
+        </div>
+        <div class="graphique-card">
+            <h4>Statuts des reservations</h4>
+            <canvas id="chartStatuts"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="export-section">
+    <h3>Exportation des donnees</h3>
+    <div class="export-buttons">
+        <a href="{{ url_for('export_clients_csv') }}" class="btn-export">Exporter clients (CSV)</a>
+        <a href="{{ url_for('export_clients_pdf') }}" class="btn-export">Exporter clients (PDF)</a>
+        <a href="{{ url_for('export_messages_csv') }}" class="btn-export">Exporter messages (CSV)</a>
+        <a href="{{ url_for('export_messages_pdf') }}" class="btn-export">Exporter messages (PDF)</a>
+    </div>
+</section>
+
+<h3>Tarification dynamique actuelle</h3>
+
+<table class="tableau-prix">
+    <tr>
+        <th>Categorie</th>
+        <th>Prix de base</th>
+        <th>Prix optimise</th>
+        <th>Variation</th>
+    </tr>
+    {% for cat, info in prix_dynamiques.items() %}
+    <tr>
+        <td>{{ cat }}</td>
+        <td>{{ info.prix_original }} FCFA</td>
+        <td>{{ info.prix_optimise }} FCFA</td>
+        <td>{{ info.variation }} %</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Optimisation des recettes</h3>
+
+<table class="tableau-prix">
+    <tr>
+        <th>Methode</th>
+        <th>Revenu estime</th>
+    </tr>
+    <tr>
+        <td>Simplexe</td>
+        <td>{{ simplexe_revenu }} FCFA</td>
+    </tr>
+    <tr>
+        <td>Glouton</td>
+        <td>{{ glouton_revenu }} FCFA</td>
+    </tr>
+</table>
+
+<audio id="son-notification" preload="auto">
+    <source src="{{ url_for('static', filename='sons/notification.mp3') }}" type="audio/mpeg">
+</audio>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let dernierNbReservations = {{ total_vendus }};
+    let dernierNbMessages = {{ nb_messages_non_lus }};
+    let chartEvolution, chartRevenus, chartCategories, chartRevenusCategories, chartHeures, chartStatuts;
+
+    function initialiserGraphiques(data) {
+        chartEvolution = new Chart(document.getElementById('chartEvolution'), {
+            type: 'line',
+            data: {
+                labels: data.evolution.dates,
+                datasets: [{
+                    label: 'Billets vendus',
+                    data: data.evolution.quantites,
+                    borderColor: '#1a73e8',
+                    backgroundColor: 'rgba(26,115,232,0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#fff' } },
+                    x: { ticks: { color: '#fff' } }
+                }
+            }
+        });
+
+        chartRevenus = new Chart(document.getElementById('chartRevenus'), {
+            type: 'bar',
+            data: {
+                labels: data.evolution.dates,
+                datasets: [{
+                    label: 'Revenus (FCFA)',
+                    data: data.evolution.revenus,
+                    backgroundColor: '#1a73e8',
+                    borderColor: '#0d47a1',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#fff' } },
+                    x: { ticks: { color: '#fff' } }
+                }
+            }
+        });
+
+        chartCategories = new Chart(document.getElementById('chartCategories'), {
+            type: 'doughnut',
+            data: {
+                labels: data.categories.labels,
+                datasets: [{
+                    data: data.categories.ventes,
+                    backgroundColor: ['#1a73e8', '#0d47a1', '#ffd700', '#ff6b00'],
+                    borderColor: '#000',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } }
+            }
+        });
+
+        chartRevenusCategories = new Chart(document.getElementById('chartRevenusCategories'), {
+            type: 'pie',
+            data: {
+                labels: data.categories.labels,
+                datasets: [{
+                    data: data.categories.revenus,
+                    backgroundColor: ['#1a73e8', '#0d47a1', '#ffd700', '#ff6b00'],
+                    borderColor: '#000',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } }
+            }
+        });
+
+        chartHeures = new Chart(document.getElementById('chartHeures'), {
+            type: 'line',
+            data: {
+                labels: data.heures.labels,
+                datasets: [{
+                    label: 'Billets par heure',
+                    data: data.heures.quantites,
+                    borderColor: '#1a73e8',
+                    backgroundColor: 'rgba(26,115,232,0.3)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#fff' } },
+                    x: { ticks: { color: '#fff' } }
+                }
+            }
+        });
+
+        chartStatuts = new Chart(document.getElementById('chartStatuts'), {
+            type: 'doughnut',
+            data: {
+                labels: ['En attente', 'Validees', 'Annulees'],
+                datasets: [{
+                    data: [data.statuts.en_attente, data.statuts.validee, data.statuts.annulee],
+                    backgroundColor: ['#ffd700', '#1a73e8', '#ff3333'],
+                    borderColor: '#000',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } }
+            }
+        });
+    }
+
+    function mettreAJourGraphiques(data) {
+        chartEvolution.data.labels = data.evolution.dates;
+        chartEvolution.data.datasets[0].data = data.evolution.quantites;
+        chartEvolution.update('none');
+
+        chartRevenus.data.labels = data.evolution.dates;
+        chartRevenus.data.datasets[0].data = data.evolution.revenus;
+        chartRevenus.update('none');
+
+        chartCategories.data.datasets[0].data = data.categories.ventes;
+        chartCategories.update('none');
+
+        chartRevenusCategories.data.datasets[0].data = data.categories.revenus;
+        chartRevenusCategories.update('none');
+
+        chartHeures.data.labels = data.heures.labels;
+        chartHeures.data.datasets[0].data = data.heures.quantites;
+        chartHeures.update('none');
+
+        chartStatuts.data.datasets[0].data = [
+            data.statuts.en_attente,
+            data.statuts.validee,
+            data.statuts.annulee
+        ];
+        chartStatuts.update('none');
+    }
+
+    function jouerSon() {
+        if (document.getElementById('activer-son').checked) {
+            const audio = document.getElementById('son-notification');
+            audio.currentTime = 0;
+            audio.play().catch(e => console.log('Son bloque par le navigateur'));
+        }
+    }
+
+    function actualiserNotifications() {
+        fetch("{{ url_for('api_notifications') }}")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('badge-messages').innerText = data.nb_messages_non_lus;
+                document.getElementById('badge-reservations').innerText = data.nb_reservations_attente;
+                document.getElementById('stat-revenu').innerText = data.revenu + ' FCFA';
+                document.getElementById('stat-vendus').innerText = data.total_vendus;
+
+                if (data.total_vendus > dernierNbReservations) {
+                    jouerSon();
+                    afficherToast("Nouvelle reservation recue !");
+                }
+                dernierNbReservations = data.total_vendus;
+
+                if (data.nb_messages_non_lus > dernierNbMessages) {
+                    jouerSon();
+                    afficherToast("Nouveau message recu !");
+                }
+                dernierNbMessages = data.nb_messages_non_lus;
+
+                const listeRes = document.getElementById('liste-reservations');
+                listeRes.innerHTML = '';
+                if (data.dernieres_reservations.length === 0) {
+                    listeRes.innerHTML = '<li>Aucune reservation recente</li>';
+                } else {
+                    data.dernieres_reservations.forEach(r => {
+                        listeRes.innerHTML += `
+                            <li>
+                                <strong>${r.nom}</strong> (${r.email})<br>
+                                ${r.categorie} x ${r.quantite} - ${r.total} FCFA<br>
+                                <small>${r.date} - Statut : ${r.statut}</small>
+                            </li>
+                        `;
+                    });
+                }
+
+                const listeMsg = document.getElementById('liste-messages');
+                listeMsg.innerHTML = '';
+                if (data.derniers_messages.length === 0) {
+                    listeMsg.innerHTML = '<li>Aucun message non lu</li>';
+                } else {
+                    data.derniers_messages.forEach(m => {
+                        listeMsg.innerHTML += `
+                            <li>
+                                <strong>${m.nom}</strong> (${m.email})<br>
+                                ${m.message}<br>
+                                <small>${m.date}</small>
+                            </li>
+                        `;
+                    });
+                }
+            })
+            .catch(err => console.error('Erreur AJAX :', err));
+    }
+
+    function actualiserGraphiques() {
+        fetch("{{ url_for('api_graphiques') }}")
+            .then(response => response.json())
+            .then(data => {
+                if (!chartEvolution) {
+                    initialiserGraphiques(data);
+                } else {
+                    mettreAJourGraphiques(data);
+                }
+            })
+            .catch(err => console.error('Erreur AJAX graphiques :', err));
+    }
+
+    function afficherToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.innerText = message;
+        document.body.appendChild(toast);
+
+        setTimeout(() => toast.classList.add('toast-show'), 100);
+        setTimeout(() => {
+            toast.classList.remove('toast-show');
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+
+    actualiserNotifications();
+    actualiserGraphiques();
+
+    setInterval(actualiserNotifications, 5000);
+    setInterval(actualiserGraphiques, 10000);
+</script>
+{% endblock %}

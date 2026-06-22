@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des clients{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>Gestion des Clients</h2>
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-admin">Tableau de bord</a>
+        <a href="{{ url_for('admin_clients') }}" class="btn-admin active">Clients</a>
+        <a href="{{ url_for('admin_messages') }}" class="btn-admin">Messages</a>
+        <a href="{{ url_for('qr.admin_qr') }}" class="btn-admin">QR Codes</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin btn-logout">Deconnexion</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul class="flash-messages">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+<form action="{{ url_for('admin_clients') }}" method="get" class="recherche-form">
+    <input type="text" name="q" placeholder="Rechercher par nom, email ou categorie..." value="{{ recherche }}">
+    <button type="submit">Rechercher</button>
+</form>
+
+<div class="export-buttons">
+    <a href="{{ url_for('export_clients_csv') }}" class="btn-export">Exporter en CSV</a>
+    <a href="{{ url_for('export_clients_pdf') }}" class="btn-export">Exporter en PDF</a>
+</div>
+
+<table class="tableau-prix">
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Categorie</th>
+        <th>Quantite</th>
+        <th>Total (FCFA)</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for c in clients %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.nom }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.categorie }}</td>
+        <td>{{ c.quantite }}</td>
+        <td>{{ c.total_fcfa }}</td>
+        <td>
+            {% if c.statut == "validee" %}
+                <span class="statut-valide">Validee</span>
+            {% elif c.statut == "annulee" %}
+                <span class="statut-annule">Annulee</span>
+            {% else %}
+                <span class="statut-attente">En attente</span>
+            {% endif %}
+        </td>
+        <td>{{ c.date_reservation.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="actions-cellule">
+            <form action="{{ url_for('valider_reservation', id=c.id) }}" method="post" style="display:inline">
+                <button type="submit" class="btn-valider">Valider</button>
+            </form>
+            <form action="{{ url_for('annuler_reservation', id=c.id) }}" method="post" style="display:inline">
+                <button type="submit" class="btn-annuler">Annuler</button>
+            </form>
+            <form action="{{ url_for('supprimer_reservation', id=c.id) }}" method="post" style="display:inline" onsubmit="return confirm('Supprimer definitivement ?')">
+                <button type="submit" class="btn-supprimer">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="9">Aucun client trouve.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
